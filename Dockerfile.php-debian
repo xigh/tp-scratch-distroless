@@ -1,0 +1,19 @@
+# Dockerfile.php-debian - Image PHP Debian pour comparaison
+# Resultat: ~500 MB, beaucoup de CVE, shell disponible
+
+FROM php:8.3-cli
+
+# Metadata
+LABEL maintainer="DevSecOps ENI"
+LABEL description="PHP server on Debian (for comparison)"
+
+WORKDIR /app
+
+# Copier le code
+COPY server.php .
+
+# Port expose
+EXPOSE 8080
+
+# Utiliser le serveur web integre de PHP
+CMD ["php", "-S", "0.0.0.0:8080", "server.php"]

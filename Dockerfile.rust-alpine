@@ -1,0 +1,26 @@
+# Dockerfile.rust-alpine - Image Rust Alpine pour comparaison
+# Resultat: ~80 MB (avec toolchain), quelques CVE, shell disponible
+
+FROM rust:1.75-alpine
+
+# Metadata
+LABEL maintainer="DevSecOps ENI"
+LABEL description="Rust server on Alpine (for comparison)"
+
+# Installer musl-dev pour compilation
+RUN apk add --no-cache musl-dev
+
+WORKDIR /app
+
+# Copier les fichiers
+COPY Cargo.toml .
+COPY src/ src/
+
+# Compiler
+RUN cargo build --release
+
+# Port expose
+EXPOSE 8080
+
+# Lancer le serveur
+CMD ["./target/release/server"]

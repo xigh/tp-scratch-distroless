@@ -1,0 +1,20 @@
+# Dockerfile.java-alpine - Image Java classique pour comparaison
+# Resultat: ~340 MB, plus de CVE, shell disponible
+
+FROM eclipse-temurin:21-jdk-alpine
+
+# Metadata
+LABEL maintainer="DevSecOps ENI"
+LABEL description="Java server on Alpine (for comparison)"
+
+WORKDIR /app
+
+# Copier et compiler
+COPY Server.java .
+RUN javac Server.java
+
+# Port expose
+EXPOSE 8080
+
+# Lancer le serveur
+CMD ["java", "Server"]

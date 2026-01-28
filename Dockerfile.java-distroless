@@ -1,0 +1,37 @@
+# Dockerfile.java-distroless - Image minimale Java sans shell
+# Resultat: ~220 MB (JRE inclus), peu de CVE, pas de shell
+
+# =============================================================================
+# Stage 1: Build (compiler le Java)
+# =============================================================================
+FROM eclipse-temurin:21-jdk-alpine AS builder
+
+WORKDIR /app
+
+# Copier le code source
+COPY Server.java .
+
+# Compiler le code Java et creer un JAR
+RUN javac Server.java && \
+    echo "Main-Class: Server" > MANIFEST.MF && \
+    jar cfm server.jar MANIFEST.MF Server.class
+
+# =============================================================================
+# Stage 2: Runtime distroless Java
+# =============================================================================
+FROM gcr.io/distroless/java21-debian12
+
+# Metadata
+LABEL maintainer="DevSecOps ENI"
+LABEL description="Minimal Java server on distroless image"
+
+WORKDIR /app
+
+# Copier le JAR
+COPY --from=builder /app/server.jar /app/server.jar
+
+# Port expose (documentation)
+EXPOSE 8080
+
+# Lancer le serveur
+CMD ["server.jar"]

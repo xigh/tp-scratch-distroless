@@ -1,0 +1,19 @@
+# Dockerfile.python-distroless - Image minimale Python sans shell
+# Resultat: ~50 MB, peu de CVE, pas de shell
+
+FROM gcr.io/distroless/python3-debian12
+
+# Metadata
+LABEL maintainer="DevSecOps ENI"
+LABEL description="Minimal Python server on distroless image"
+
+WORKDIR /app
+
+# Copier le code
+COPY server.py .
+
+# Port expose
+EXPOSE 8080
+
+# Lancer le serveur
+CMD ["server.py"]

@@ -1,0 +1,19 @@
+# Dockerfile.python-alpine - Image Python Alpine pour comparaison
+# Resultat: ~50 MB, quelques CVE, shell disponible
+
+FROM python:3.12-alpine
+
+# Metadata
+LABEL maintainer="DevSecOps ENI"
+LABEL description="Python server on Alpine (for comparison)"
+
+WORKDIR /app
+
+# Copier le code
+COPY server.py .
+
+# Port expose
+EXPOSE 8080
+
+# Lancer le serveur
+CMD ["python", "server.py"]

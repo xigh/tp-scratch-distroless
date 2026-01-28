@@ -1,0 +1,20 @@
+# Dockerfile.php-alpine - Image PHP minimale Alpine
+# Resultat: ~30 MB, quelques CVE, shell disponible
+# Note: Pas de distroless officiel pour PHP
+
+FROM php:8.3-cli-alpine
+
+# Metadata
+LABEL maintainer="DevSecOps ENI"
+LABEL description="Minimal PHP server on Alpine"
+
+WORKDIR /app
+
+# Copier le code
+COPY server.php .
+
+# Port expose
+EXPOSE 8080
+
+# Utiliser le serveur web integre de PHP
+CMD ["php", "-S", "0.0.0.0:8080", "server.php"]

@@ -1,0 +1,23 @@
+# Dockerfile.alpine - Image Node.js classique pour comparaison
+# Resultat: ~180 MB, plus de CVE, shell disponible
+
+FROM node:22-alpine
+
+# Metadata
+LABEL maintainer="DevSecOps ENI"
+LABEL description="Node.js server on Alpine (for comparison)"
+
+WORKDIR /app
+
+# Copier les fichiers
+COPY package.json .
+COPY server.js .
+
+# Si vous avez des dependances npm:
+# RUN npm ci --only=production
+
+# Port expose
+EXPOSE 3000
+
+# Lancer le serveur
+CMD ["node", "server.js"]

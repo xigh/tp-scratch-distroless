@@ -1,0 +1,30 @@
+# Dockerfile.haskell-alpine - Image Haskell Alpine pour comparaison
+# Resultat: ~1 GB (Haskell runtime), beaucoup de CVE, shell disponible
+# Note: Image lourde car inclut GHC runtime
+
+FROM haskell:9.6-slim
+
+# Metadata
+LABEL maintainer="DevSecOps ENI"
+LABEL description="Haskell server with runtime (for comparison)"
+
+WORKDIR /app
+
+# Creer un projet cabal minimal
+RUN echo "cabal-version: 2.4" > server.cabal && \
+    echo "name: server" >> server.cabal && \
+    echo "version: 1.0.0" >> server.cabal && \
+    echo "executable server" >> server.cabal && \
+    echo "  main-is: Server.hs" >> server.cabal && \
+    echo "  build-depends: base, wai, warp, http-types, bytestring, time, hostname" >> server.cabal && \
+    echo "  default-language: Haskell2010" >> server.cabal
+
+# Copier et compiler
+COPY Server.hs .
+RUN cabal update && cabal build
+
+# Port expose
+EXPOSE 8080
+
+# Lancer le serveur
+CMD ["cabal", "run"]

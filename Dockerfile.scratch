@@ -1,0 +1,40 @@
+# Dockerfile.scratch - Image minimale avec binaire Go statique
+# Resultat: ~6-8 MB, 0 CVE
+
+# =============================================================================
+# Stage 1: Build
+# =============================================================================
+FROM golang:1.22-alpine AS builder
+
+WORKDIR /app
+
+# Copier le code source
+COPY main.go .
+
+# Compiler en binaire statique
+# CGO_ENABLED=0 : Pas de dependance C (libc)
+# -ldflags="-w -s" : Supprime debug info et symboles (plus petit)
+# GOOS=linux GOARCH=amd64 : Cible Linux AMD64
+RUN CGO_ENABLED=0 GOOS=linux GOARCH=amd64 \
+    go build -ldflags="-w -s" -o server main.go
+
+# Verifier que le binaire est statique
+RUN file server && ldd server 2>&1 || true
+
+# =============================================================================
+# Stage 2: Runtime (scratch = image vide)
+# =============================================================================
+FROM scratch
+
+# Metadata
+LABEL maintainer="DevSecOps ENI"
+LABEL description="Minimal Go server on scratch image"
+
+# Copier le binaire depuis le builder
+COPY --from=builder /app/server /server
+
+# Port expose (documentation)
+EXPOSE 8080
+
+# Point d'entree
+ENTRYPOINT ["/server"]

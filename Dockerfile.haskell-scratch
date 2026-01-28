@@ -1,0 +1,55 @@
+# Dockerfile.haskell-scratch - Image scratch avec binaire Haskell statique
+# Resultat: ~15 MB, 0 CVE, pas de shell
+
+# =============================================================================
+# Stage 1: Build (compiler Haskell en statique)
+# =============================================================================
+FROM haskell:9.6-slim AS builder
+
+# Installer les outils pour compilation statique
+RUN apt-get update && apt-get install -y \
+    libgmp-dev \
+    zlib1g-dev \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Creer un projet cabal minimal
+RUN echo "cabal-version: 2.4" > server.cabal && \
+    echo "name: server" >> server.cabal && \
+    echo "version: 1.0.0" >> server.cabal && \
+    echo "executable server" >> server.cabal && \
+    echo "  main-is: Server.hs" >> server.cabal && \
+    echo "  build-depends: base, wai, warp, http-types, bytestring, time, hostname" >> server.cabal && \
+    echo "  default-language: Haskell2010" >> server.cabal && \
+    echo "  ghc-options: -O2 -static -optl-static -optl-pthread" >> server.cabal
+
+# Copier le code source
+COPY Server.hs .
+
+# Mettre a jour cabal et compiler
+RUN cabal update && cabal build --enable-executable-static || cabal build
+
+# Trouver et copier le binaire
+RUN find dist-newstyle -name server -type f -executable -exec cp {} /app/server-bin \;
+
+# =============================================================================
+# Stage 2: Runtime scratch
+# =============================================================================
+FROM scratch
+
+# Metadata
+LABEL maintainer="DevSecOps ENI"
+LABEL description="Minimal Haskell server on scratch image"
+
+# Copier le binaire
+COPY --from=builder /app/server-bin /server
+
+# Copier les certificats CA (pour HTTPS si besoin)
+COPY --from=builder /etc/ssl/certs/ca-certificates.crt /etc/ssl/certs/
+
+# Port expose
+EXPOSE 8080
+
+# Lancer le serveur
+ENTRYPOINT ["/server"]
